@@ -696,6 +696,11 @@ function showPage(name,el){
 }
 function handleFab(){openModal('fab-modal');}
 
+// Latest date pehle (YYYY-MM-DD string sort)
+function sortJobsLatest(arr){
+  return [...arr].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+}
+
 // ===== DASHBOARD =====
 function renderDashboard(){
   const total=data.jobs.length;
@@ -711,7 +716,7 @@ function renderDashboard(){
     <div class="stat-card"><div class="stat-label">Done</div><div class="stat-value" style="color:var(--green)">${done}</div></div>
     <div class="stat-card"><div class="stat-label">Today Sales</div><div class="stat-value" style="color:#a78bfa;font-size:16px">₹${todaySales}</div></div>
     <div class="stat-card"><div class="stat-label">Low Stock</div><div class="stat-value" style="color:var(--red)">${low}</div></div>`;
-  const recent=[...data.jobs].slice(0,5);
+  const recent=sortJobsLatest(data.jobs).slice(0,5);
   document.getElementById('dash-recent').innerHTML=recent.length?recent.map(j=>`
     <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
       <div><div style="font-size:14px;font-weight:600">${j.name}</div><div style="font-size:11px;color:var(--muted)">${j.brand} ${j.model}</div></div>
@@ -733,7 +738,7 @@ function bc(s,t){
 
 // ===== JOBS =====
 function renderJobs(){
-  let jobs=data.jobs.filter(j=>{
+  let jobs=sortJobsLatest(data.jobs).filter(j=>{
     const q=jobSearchQ.toLowerCase();
     const m=!q||j.name.toLowerCase().includes(q)||j.phone.includes(q)||j.model.toLowerCase().includes(q)||j.brand.toLowerCase().includes(q)||(j.imei&&j.imei.includes(q));
     const sm=!jobStatusF||j.status===jobStatusF||j.type===jobStatusF;
