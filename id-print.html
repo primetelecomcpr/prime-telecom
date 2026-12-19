@@ -147,6 +147,12 @@
       </div>
     </div>
     <div class="mfoot">
+      <button class="btn secondary" id="rotL">↺ 90°</button>
+      <button class="btn secondary" id="rotR">↻ 90°</button>
+      <label class="check" style="margin:0">Free rotate <input type="range" id="freeRot" min="-45" max="45" step="0.5" value="0" style="width:140px"> <span id="angleVal">0°</span></label>
+      <button class="btn secondary" id="rotReset">Rotate reset</button>
+    </div>
+    <div class="mfoot">
       <label class="check"><input type="checkbox" id="lockAR" checked> Card ka size/ratio lock rakhein</label>
       <button class="btn secondary" id="cropFull">Poori image</button>
       <span class="spacer"></span>
@@ -422,14 +428,45 @@
     paint();
   }
 
+  let baseSrc = null, quarter = 0, free = 0;
+
+  function loadRotated() {
+    const angle = quarter + free;
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const rad = angle * Math.PI / 180;
+      const s = Math.abs(Math.sin(rad)), c = Math.abs(Math.cos(rad));
+      const nw = Math.max(1, Math.round(w * c + h * s));
+      const nh = Math.max(1, Math.round(w * s + h * c));
+      const cv = document.createElement('canvas');
+      cv.width = nw; cv.height = nh;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, nw, nh);
+      ctx.translate(nw / 2, nh / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(img, -w / 2, -h / 2);
+      cimg.onload = () => {
+        NW = cimg.naturalWidth; NH = cimg.naturalHeight;
+        modal.hidden = false;
+        requestAnimationFrame(defaultCrop);
+      };
+      cimg.src = cv.toDataURL('image/png');
+    };
+    img.src = baseSrc;
+  }
+
+  function setAngleUI() {
+    $('#angleVal').textContent = (quarter + free) + '°';
+    $('#freeRot').value = free;
+  }
+
   function openCrop(src, slotIdx) {
     slot = slotIdx;
-    cimg.onload = () => {
-      NW = cimg.naturalWidth; NH = cimg.naturalHeight;
-      modal.hidden = false;
-      requestAnimationFrame(defaultCrop);
-    };
-    cimg.src = src;
+    baseSrc = src; quarter = 0; free = 0;
+    setAngleUI();
+    loadRotated();
   }
 
   function closeCrop() { modal.hidden = true; drag = null; }
@@ -481,6 +518,12 @@
   $('#lockAR').addEventListener('change', defaultCrop);
   $('#cropFull').addEventListener('click', () => { cr = { x: 0, y: 0, w: NW, h: NH }; paint(); });
   $('#cropCancel').addEventListener('click', closeCrop);
+
+  $('#rotL').addEventListener('click', () => { quarter = (quarter + 270) % 360; setAngleUI(); loadRotated(); });
+  $('#rotR').addEventListener('click', () => { quarter = (quarter + 90) % 360; setAngleUI(); loadRotated(); });
+  $('#freeRot').addEventListener('input', e => { $('#angleVal').textContent = (quarter + parseFloat(e.target.value)) + '°'; });
+  $('#freeRot').addEventListener('change', e => { free = parseFloat(e.target.value) || 0; setAngleUI(); loadRotated(); });
+  $('#rotReset').addEventListener('click', () => { quarter = 0; free = 0; setAngleUI(); loadRotated(); });
 
   $('#cropApply').addEventListener('click', () => {
     const c = document.createElement('canvas');
