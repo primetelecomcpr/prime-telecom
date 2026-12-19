@@ -91,13 +91,14 @@
   <h2>3. Card size</h2>
   <label>Preset</label>
   <select id="preset">
-    <option value="86x56" selected>Wallet / Voter ID (86 × 56 mm)</option>
+    <option value="89x59" selected>Default (89 × 59 mm)</option>
+    <option value="86x56">Wallet / Voter ID (86 × 56 mm)</option>
     <option value="85.6x54">ATM / Aadhaar size (85.6 × 54 mm)</option>
     <option value="custom">Custom</option>
   </select>
   <div class="row">
-    <div><label>Width (mm)</label><input id="cw" type="number" step="0.1" value="86"></div>
-    <div><label>Height (mm)</label><input id="ch" type="number" step="0.1" value="56"></div>
+    <div><label>Width (mm)</label><input id="cw" type="number" step="0.1" value="89"></div>
+    <div><label>Height (mm)</label><input id="ch" type="number" step="0.1" value="59"></div>
   </div>
   <label>Orientation</label>
   <select id="orient">
@@ -118,7 +119,7 @@
   <div class="hint">
     <b>Print kaise karein:</b> Upar wale "Export → PDF" se ya file download karke browser mein khol kar <b>Ctrl+P</b> dabayein.<br>
     Paper: <b>A4</b> · Scale: <b>100% / Actual size</b> · Margins: <b>None</b> · Background graphics: <b>ON</b>.<br>
-    Print ke baad card ko 86×56 mm ke hisaab se cut karein.
+    Print ke baad card ko 89×59 mm ke hisaab se cut karein.
   </div>
 </aside>
 
@@ -302,7 +303,7 @@
   }
 
   function getCardSize() {
-    let a = parseFloat($('#cw').value) || 86, b = parseFloat($('#ch').value) || 56;
+    let a = parseFloat($('#cw').value) || 89, b = parseFloat($('#ch').value) || 59;
     const lo = Math.min(a, b), hi = Math.max(a, b);
     return $('#orient').value === 'landscape' ? { w: hi, h: lo } : { w: lo, h: hi };
   }
